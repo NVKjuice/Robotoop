@@ -146,7 +146,7 @@ public class ProfileManager {
         boolean visible = Boolean.parseBoolean(p.getProperty(prefix + ".visible", "true"));
 
         try {
-            // Clear transient states before restoring the saved normal bounds.
+
             if (window.isIcon()) {
                 window.setIcon(false);
             }
@@ -156,7 +156,6 @@ public class ProfileManager {
             window.setBounds(x, y, Math.max(1, width), Math.max(1, height));
             window.setVisible(visible);
 
-            // Apply states only after normal bounds have been restored.
             if (maximized) {
                 window.setMaximum(true);
             }

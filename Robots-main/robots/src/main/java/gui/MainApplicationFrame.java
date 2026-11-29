@@ -97,7 +97,6 @@ public class MainApplicationFrame extends JFrame
         return gameWindow;
     }
 
-    /** Returns the last non-maximized bounds for reliable profile persistence. */
     public Rectangle getProfileBounds() {
         return new Rectangle(normalBounds == null ? getBounds() : normalBounds);
     }

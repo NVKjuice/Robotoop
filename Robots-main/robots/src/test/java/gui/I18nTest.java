@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class I18nTest {
 
-    // Проверка, что ключи в ru и en файлах совпадают
+
     @Test
     void testKeysAreIdenticalInBothLocales() {
         ResourceBundle ru = ResourceBundle.getBundle("I18n.Messages", new Locale("ru"));
@@ -18,7 +18,7 @@ public class I18nTest {
             "Ошибка: набор ключей в русском и английском файлах не совпадает");
     }
 
-    //Проверка, что переключается язык в классе I18n
+
     @Test
     void testLocaleSwitching() {
         I18n.setLocale(new Locale("ru"));
@@ -30,7 +30,7 @@ public class I18nTest {
             "Английский перевод для menu.view не совпадает");
     }
     
-    // Проверка, что I18n не падает при запросе ключа
+
     @Test
     void testGetReturnsNonNull() {
         I18n.setLocale(Locale.ENGLISH);

@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.awt.Rectangle;
+import javax.swing.JDesktopPane;
+import javax.swing.JInternalFrame;
+import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
@@ -156,4 +160,50 @@ class ProfileManagerTest {
         assertEquals("en", loaded.getProperty("locale"));
         assertEquals(1, ProfileManager.getProfiles().size());
     }
+    @Test
+    void savingMaximizedInternalWindowKeepsItsNormalBounds() throws Exception {
+        JDesktopPane desktop = new JDesktopPane();
+        JInternalFrame window = new JInternalFrame("test", true, true, true, true);
+        desktop.add(window);
+        window.setBounds(25, 35, 420, 310);
+        window.setVisible(true);
+        window.setMaximum(true);
+
+        Properties saved = new Properties();
+        Method save = ProfileManager.class.getDeclaredMethod(
+                "saveInternalWindow", Properties.class, String.class, JInternalFrame.class);
+        save.setAccessible(true);
+        save.invoke(null, saved, "test", window);
+
+        assertEquals("25", saved.getProperty("test.x"));
+        assertEquals("35", saved.getProperty("test.y"));
+        assertEquals("420", saved.getProperty("test.width"));
+        assertEquals("310", saved.getProperty("test.height"));
+        assertEquals("true", saved.getProperty("test.maximized"));
+    }
+
+    @Test
+    void restoringInternalWindowAppliesBoundsBeforeMaximizedState() throws Exception {
+        JDesktopPane desktop = new JDesktopPane();
+        JInternalFrame window = new JInternalFrame("test", true, true, true, true);
+        desktop.add(window);
+        window.setBounds(1, 1, 100, 100);
+
+        Properties saved = new Properties();
+        saved.setProperty("test.x", "40");
+        saved.setProperty("test.y", "50");
+        saved.setProperty("test.width", "500");
+        saved.setProperty("test.height", "350");
+        saved.setProperty("test.visible", "true");
+        saved.setProperty("test.maximized", "true");
+
+        Method restore = ProfileManager.class.getDeclaredMethod(
+                "restoreInternalWindow", Properties.class, String.class, JInternalFrame.class);
+        restore.setAccessible(true);
+        restore.invoke(null, saved, "test", window);
+
+        assertTrue(window.isMaximum());
+        assertEquals(new Rectangle(40, 50, 500, 350), window.getNormalBounds());
+    }
+
 }
